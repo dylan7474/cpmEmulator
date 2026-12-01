@@ -154,29 +154,47 @@ Directory updates issued by BDOS now reapply those CPMI attribute hints before w
 
 To validate the IX/IY-prefixed instruction paths against real system software, the test suite stores base64-encoded CP/M 2.2 supervisor images sourced from the [z80pack](https://github.com/udo-munk/z80pack) reconstruction. The helper script invoked by `make test` decodes the CCP/BDOS bundle (`cpm.bin.base64`) and BIOS stub (`bios.bin.base64`) into temporary binaries, maps them at `0xDC00` and `0xFA00`, disables the host BDOS/BIOS shims, and executes the machine for 500,000 T-states. When the emulator completes without reporting unimplemented opcodes, the IX/IY-prefixed execution paths have been exercised against the full CP/M supervisor stack. Mount a disk image with `--disk A:path` to extend the experiment to filesystem and console integration as new device emulation features land.
 
-## Next steps
+## Roadmap
 
-The emulator now boots curated CP/M 2.2 images, implements the full documented ED-prefixed instruction set (including all 8 block I/O instructions: `INI`/`INIR`/`IND`/`INDR`/`OUTI`/`OTIR`/`OUTD`/`OTDR`), and supports substantial BDOS/BIOS trapping. Remaining work focuses on tightening compatibility and observability:
+The emulator now boots curated CP/M 2.2 images, implements the full documented ED-prefixed instruction set (including all 8 block I/O instructions: `INI`/`INIR`/`IND`/`INDR`/`OUTI`/`OTIR`/`OUTD`/`OTDR`), and supports substantial BDOS/BIOS trapping. Remaining work focuses on tightening compatibility and observability.
 
-1. **Interrupt and timing validation coverage**  
-   Build focused regressions for IM 0/1/2 behaviour, `EI`/`DI` sequencing, and cycle-accounting sanity checks against known-good traces (e.g., `zexall`/`zexdoc`). This will reduce emulator drift as more system software is exercised.
+### v0.4 — Interrupt & Timing Validation
+- [ ] IM 0/1/2 behaviour regressions
+- [ ] `EI`/`DI` sequencing tests
+- [ ] Cycle-accounting validation against `zexall`/`zexdoc` traces
+- [ ] Interrupt latency and timing accuracy
 
-2. **Expand disk controller fidelity behind the existing BIOS trap API**  
-   Evolve the current status-code-oriented disk layer toward fuller CP/M FDC semantics (address validation, error propagation, write-path edge cases, sector CRC, motor on/off, seek timing), while keeping compatibility with `examples/bios_disk.bin` and the generated regression media.
+### v0.5 — Disk Controller Fidelity
+- [ ] Full CP/M FDC semantics behind BIOS trap API
+- [ ] Address validation, error propagation, write-path edge cases
+- [ ] Sector CRC, motor on/off, seek timing emulation
+- [ ] Maintain compatibility with `examples/bios_disk.bin`
 
-3. **Memory banking for CP/M 3 / larger programs**  
-   Add bank-switching support (e.g., common 16 KiB banking schemes) to run CP/M 3 or programs exceeding 64 KiB.
+### v0.6 — Memory Banking & CP/M 3
+- [ ] Bank-switching support (common 16 KiB schemes)
+- [ ] CP/M 3 boot support
+- [ ] Programs exceeding 64 KiB address space
 
-4. **Broaden CP/M device emulation with stream-separated host plumbing**  
-   Extend auxiliary device support (reader/punch/list variants and console-adjacent ports) using independent host streams so tests can continue asserting each channel deterministically.
+### v0.7 — Extended Device Emulation
+- [ ] Auxiliary device variants (reader/punch/list)
+- [ ] Console-adjacent ports with independent host streams
+- [ ] Deterministic test assertions per channel
 
-5. **Strengthen end-to-end system-image regression scenarios**  
-   Add additional supervisor-driven workflows (directory operations plus random/sequential file updates in one run) that verify BDOS metadata, disk translation tables, and CPMI-derived defaults remain coherent across warm boots.
+### v0.8 — System Regression Hardening
+- [ ] Supervisor-driven workflows (directory ops + random/sequential I/O)
+- [ ] Warm-boot coherence for BDOS metadata, translation tables, CPMI defaults
+- [ ] Multi-drive filesystem stress tests
 
-6. **Improve observability for debugging and contributor onboarding**  
-   Introduce optional tracing hooks (`--trace` flag for opcode, BIOS call, and disk I/O summaries) and document recommended debug workflows so new contributors can reproduce failures from CI logs quickly.
+### v0.9 — Observability & Debugging
+- [ ] `--trace` flag (opcode, BIOS call, disk I/O summaries)
+- [ ] Structured logging for CI failure reproduction
+- [ ] Debug workflow documentation
 
-7. **CI/CD pipeline**  
-   Add GitHub Actions workflow to run `make test` on push/PR.
+### v1.0 — CI/CD & Release
+- [ ] GitHub Actions workflow (`make test` on push/PR)
+- [ ] Release packaging and versioning
+- [ ] Contributor onboarding guide
 
-If you want to start small, begin with interrupt timing validation against a Z80 test ROM, or add a `--trace` flag for opcode logging.
+---
+
+**Good first issues:** Interrupt timing validation against a Z80 test ROM, or adding a `--trace` flag for opcode logging.
